@@ -27,15 +27,18 @@ int main(int argc, char* argv[]) {
 			tcp::socket socket(io);
 			acceptor.accept(socket);
 
-			std::array<char, kb(1)> buffer;
+			char buffer[kb(1)];
 			
-			asio::error_code ignored_error;
-			asio::read(socket, 
-					asio::buffer(buffer, buffer.size()), ignored_error);
+			asio::error_code ec;
+			size_t bytes = socket.read_some(asio::buffer(buffer), ec);
 
-			// write back immediately after read
-			asio::write(socket,
-					asio::buffer(buffer, buffer.size()), ignored_error);
+			if (!ec) {
+				std::cout.write(buffer, bytes);
+
+				asio::error_code ignored_error;
+				asio::write(socket,
+						asio::buffer(buffer, bytes), ignored_error);
+			}
 		}
 	} catch (std::exception& e) {
 		std::cerr << e.what() << std::endl;
